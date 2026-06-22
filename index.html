@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DSA Visualizer — Algorithm Learning Tool</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #151820;
+    --card: #1c2030;
+    --border: #2a2f45;
+    --accent: #4f8ef7;
+    --accent2: #a78bfa;
+    --green: #34d399;
+    --yellow: #fbbf24;
+    --red: #f87171;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-sans: 'Inter', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .nav-logo {
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+  .nav-logo span { color: var(--accent2); }
+  .nav-tabs { display: flex; gap: 0.5rem; }
+  .tab-btn {
+    background: none; border: 1px solid var(--border);
+    color: var(--muted); padding: 0.4rem 1rem;
+    border-radius: 6px; cursor: pointer;
+    font-family: var(--font-mono); font-size: 0.8rem;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover, .tab-btn.active {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 3rem 2rem 2rem;
+    background: linear-gradient(180deg, #0d1a33 0%, var(--bg) 100%);
+  }
+  .hero-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    margin-bottom: 1rem;
+    letter-spacing: 1px;
+  }
+  .hero h1 {
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 0.75rem;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p { color: var(--muted); max-width: 520px; margin: 0 auto; font-size: 0.95rem; }
+
+  /* MAIN LAYOUT */
+  .main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+
+  /* SECTION */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* CONTROLS ROW */
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 0.75rem;
+    align-items: center; margin-bottom: 1.5rem;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1rem 1.25rem;
+  }
+  .ctrl-label { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
+  .ctrl-btn {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); padding: 0.45rem 1rem;
+    border-radius: 7px; cursor: pointer; font-size: 0.85rem;
+    transition: all 0.2s; font-family: var(--font-sans);
+  }
+  .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ctrl-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .ctrl-btn.primary:hover { opacity: 0.85; }
+  .ctrl-btn.danger { background: var(--red); border-color: var(--red); color: #fff; }
+  input[type=range] { accent-color: var(--accent); width: 100px; cursor: pointer; }
+  select {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); padding: 0.4rem 0.75rem;
+    border-radius: 7px; font-size: 0.85rem; cursor: pointer;
+    outline: none;
+  }
+  input[type=number] {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); padding: 0.4rem 0.75rem;
+    border-radius: 7px; font-size: 0.85rem; width: 80px; outline: none;
+  }
+  .sep { width: 1px; height: 28px; background: var(--border); }
+
+  /* SORT CANVAS */
+  #sort-canvas-wrap {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.5rem;
+    margin-bottom: 1rem; position: relative;
+  }
+  #sort-canvas { width: 100%; height: 320px; display: block; }
+
+  /* COMPLEXITY BADGES */
+  .complexity-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .badge {
+    font-family: var(--font-mono); font-size: 0.75rem;
+    padding: 0.3rem 0.75rem; border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .badge.time { background: #1a2a1a; color: var(--green); border-color: #2a4a2a; }
+  .badge.space { background: #1a1a2a; color: var(--accent2); border-color: #2a2a4a; }
+  .badge.best { background: #1a2a10; color: #86efac; border-color: #2a4a20; }
+  .badge.worst { background: #2a1a1a; color: var(--red); border-color: #4a2a2a; }
+
+  /* STATUS BAR */
+  .status-bar {
+    display: flex; align-items: center; gap: 1rem;
+    font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted);
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 0.6rem 1rem; margin-bottom: 1.5rem;
+  }
+  .status-bar span { color: var(--accent); }
+
+  /* BINARY SEARCH */
+  .bs-wrap {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem;
+  }
+  .bs-array {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    margin: 1rem 0; min-height: 56px; align-items: center;
+  }
+  .bs-cell {
+    width: 52px; height: 52px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: var(--surface); border: 2px solid var(--border);
+    border-radius: 8px; font-family: var(--font-mono);
+    font-size: 0.95rem; font-weight: 700;
+    transition: all 0.3s; position: relative;
+    flex-shrink: 0;
+  }
+  .bs-cell .idx {
+    font-size: 0.6rem; color: var(--muted); position: absolute; top: 3px; left: 6px;
+  }
+  .bs-cell.searching { background: #1a2a3a; border-color: var(--accent); color: var(--accent); }
+  .bs-cell.mid { background: #1a3a2a; border-color: var(--green); color: var(--green); transform: scale(1.1); }
+  .bs-cell.found { background: #1a3a1a; border-color: var(--green); color: var(--green); animation: pulse 0.5s; }
+  .bs-cell.eliminated { opacity: 0.3; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.2)} }
+
+  .bs-log {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 1rem;
+    font-family: var(--font-mono); font-size: 0.8rem;
+    max-height: 140px; overflow-y: auto; color: var(--muted);
+  }
+  .bs-log .log-entry { padding: 2px 0; }
+  .bs-log .log-entry.hi { color: var(--green); }
+  .bs-log .log-entry.step { color: var(--accent); }
+
+  /* LINKED LIST */
+  .ll-wrap {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem;
+  }
+  .ll-nodes {
+    display: flex; align-items: center; gap: 0;
+    min-height: 80px; overflow-x: auto; padding: 1rem 0;
+    flex-wrap: nowrap;
+  }
+  .ll-node {
+    display: flex; align-items: center; animation: fadeIn 0.3s;
+  }
+  @keyframes fadeIn { from{opacity:0;transform:translateX(-10px)} to{opacity:1;transform:translateX(0)} }
+  .ll-box {
+    display: flex; border: 2px solid var(--border);
+    border-radius: 8px; overflow: hidden; min-width: 90px;
+    transition: all 0.3s;
+  }
+  .ll-box.highlight { border-color: var(--accent); }
+  .ll-box.deleted { border-color: var(--red); opacity: 0.5; }
+  .ll-val {
+    padding: 0.5rem 0.6rem; background: var(--surface);
+    font-family: var(--font-mono); font-size: 0.9rem; font-weight: 700;
+    border-right: 1px solid var(--border); min-width: 40px; text-align: center;
+  }
+  .ll-next {
+    padding: 0.5rem 0.5rem; background: #1a2030;
+    font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted);
+    display: flex; align-items: center; gap: 2px;
+  }
+  .ll-arrow {
+    font-size: 1.4rem; color: var(--accent); padding: 0 4px; flex-shrink: 0;
+  }
+  .ll-null {
+    font-family: var(--font-mono); font-size: 0.85rem;
+    color: var(--red); padding: 0.4rem 0.8rem;
+    border: 2px dashed var(--red); border-radius: 8px; opacity: 0.7;
+  }
+
+  /* STACK/QUEUE */
+  .sq-wrap {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .sq-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.25rem;
+  }
+  .sq-title {
+    font-family: var(--font-mono); font-size: 0.85rem;
+    color: var(--accent2); margin-bottom: 0.75rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .sq-container {
+    display: flex; flex-direction: column; gap: 6px;
+    min-height: 200px; justify-content: flex-end;
+    border: 1px dashed var(--border); border-radius: 8px; padding: 0.75rem;
+  }
+  .sq-container.queue-dir { flex-direction: row; align-items: center; flex-wrap: wrap; justify-content: flex-start; }
+  .sq-item {
+    padding: 0.5rem 1rem; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 6px;
+    font-family: var(--font-mono); font-size: 0.9rem; font-weight: 700;
+    text-align: center; transition: all 0.3s; animation: popIn 0.2s;
+  }
+  @keyframes popIn { from{transform:scale(0.8);opacity:0} to{transform:scale(1);opacity:1} }
+  .sq-item.top { border-color: var(--accent); color: var(--accent); }
+  .sq-item.front { border-color: var(--green); color: var(--green); }
+  .sq-label {
+    font-family: var(--font-mono); font-size: 0.65rem;
+    color: var(--muted); text-align: center; margin-top: 4px;
+  }
+
+  /* CODE PANEL */
+  .code-panel {
+    background: #0a0d14; border: 1px solid var(--border);
+    border-radius: 10px; padding: 1rem 1.25rem;
+    font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.7;
+    color: #abb2bf; overflow-x: auto; margin-bottom: 1rem;
+  }
+  .code-panel .kw { color: #c678dd; }
+  .code-panel .fn { color: #61afef; }
+  .code-panel .num { color: #d19a66; }
+  .code-panel .cm { color: #5c6370; font-style: italic; }
+  .code-panel .str { color: #98c379; }
+  .code-panel .hi-line { background: #1e2a1e; display: block; margin: 0 -1.25rem; padding: 0 1.25rem; }
+
+  /* SECTION HEADER */
+  .section-header { margin-bottom: 1.5rem; }
+  .section-header h2 {
+    font-size: 1.4rem; font-weight: 700; margin-bottom: 0.25rem;
+  }
+  .section-header p { color: var(--muted); font-size: 0.875rem; }
+
+  /* ABOUT PAGE */
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .about-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.5rem;
+  }
+  .about-card h3 { font-size: 1rem; color: var(--accent); margin-bottom: 0.75rem; font-family: var(--font-mono); }
+  .about-card p { color: var(--muted); font-size: 0.875rem; line-height: 1.7; }
+  .skill-pill {
+    display: inline-block; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.25rem 0.6rem;
+    font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent2);
+    margin: 0.2rem;
+  }
+
+  @media(max-width: 600px) {
+    .sq-wrap { grid-template-columns: 1fr; }
+    .about-grid { grid-template-columns: 1fr; }
+    nav { flex-direction: column; gap: 0.75rem; }
+    .bs-cell { width: 42px; height: 42px; font-size: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">dsa<span>.</span>visualizer</div>
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="showSection('sort')">Sorting</button>
+    <button class="tab-btn" onclick="showSection('search')">Binary Search</button>
+    <button class="tab-btn" onclick="showSection('ds')">Data Structures</button>
+    <button class="tab-btn" onclick="showSection('about')">About</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-tag">FULL STACK · DSA · JAVASCRIPT</div>
+  <h1>Visualize <span>Algorithms</span><br>Understand DSA Deeply</h1>
+  <p>Interactive visualizations for sorting algorithms, binary search, linked lists, stacks and queues — built with vanilla JavaScript.</p>
+</div>
+
+<div class="main">
+
+  <!-- ===== SORTING SECTION ===== -->
+  <div class="section active" id="sort">
+    <div class="section-header">
+      <h2>Sorting Algorithms</h2>
+      <p>Watch algorithms sort in real time. Compare their performance and behavior.</p>
+    </div>
+
+    <div class="controls">
+      <span class="ctrl-label">Algorithm</span>
+      <select id="algo-select" onchange="updateComplexity()">
+        <option value="bubble">Bubble Sort</option>
+        <option value="selection">Selection Sort</option>
+        <option value="insertion">Insertion Sort</option>
+        <option value="merge">Merge Sort</option>
+        <option value="quick">Quick Sort</option>
+      </select>
+      <div class="sep"></div>
+      <span class="ctrl-label">Size</span>
+      <input type="range" id="size-slider" min="10" max="80" value="40" oninput="generateArray()"/>
+      <div class="sep"></div>
+      <span class="ctrl-label">Speed</span>
+      <input type="range" id="speed-slider" min="1" max="10" value="5"/>
+      <div class="sep"></div>
+      <button class="ctrl-btn primary" onclick="startSort()">▶ Sort</button>
+      <button class="ctrl-btn" onclick="generateArray()">↺ New Array</button>
+      <button class="ctrl-btn danger" onclick="stopSort()">■ Stop</button>
+    </div>
+
+    <div class="complexity-row" id="complexity-row">
+      <span class="badge time">Avg: O(n²)</span>
+      <span class="badge best">Best: O(n)</span>
+      <span class="badge worst">Worst: O(n²)</span>
+      <span class="badge space">Space: O(1)</span>
+    </div>
+
+    <div id="sort-canvas-wrap">
+      <canvas id="sort-canvas"></canvas>
+    </div>
+
+    <div class="status-bar">
+      <span>Comparisons: <span id="cmp-count">0</span></span>
+      <span>Swaps: <span id="swap-count">0</span></span>
+      <span>Status: <span id="sort-status">Ready</span></span>
+    </div>
+
+    <div class="code-panel" id="algo-code"></div>
+  </div>
+
+  <!-- ===== BINARY SEARCH SECTION ===== -->
+  <div class="section" id="search">
+    <div class="section-header">
+      <h2>Binary Search</h2>
+      <p>Step through each iteration of binary search on a sorted array.</p>
+    </div>
+
+    <div class="controls">
+      <span class="ctrl-label">Target</span>
+      <input type="number" id="bs-target" value="42" min="1" max="99"/>
+      <button class="ctrl-btn primary" onclick="bsStart()">▶ Search</button>
+      <button class="ctrl-btn" onclick="bsNext()" id="bs-next-btn" disabled>Next Step →</button>
+      <button class="ctrl-btn" onclick="bsReset()">↺ New Array</button>
+    </div>
+
+    <div class="complexity-row">
+      <span class="badge time">Time: O(log n)</span>
+      <span class="badge best">Best: O(1)</span>
+      <span class="badge worst">Worst: O(log n)</span>
+      <span class="badge space">Space: O(1)</span>
+    </div>
+
+    <div class="bs-wrap">
+      <div id="bs-array" class="bs-array"></div>
+      <div style="margin-top:0.5rem; font-family:var(--font-mono); font-size:0.8rem; color:var(--muted);">
+        🟦 Searching range &nbsp; 🟩 Mid pointer &nbsp; ⬜ Eliminated
+      </div>
+    </div>
+
+    <div class="bs-log" id="bs-log"><div class="log-entry">Press Search to begin...</div></div>
+
+    <div class="code-panel" style="margin-top:1rem;">
+<span class="kw">function</span> <span class="fn">binarySearch</span>(arr, target) {<br>
+&nbsp;&nbsp;<span class="kw">let</span> left = <span class="num">0</span>, right = arr.length - <span class="num">1</span>;<br>
+&nbsp;&nbsp;<span class="kw">while</span> (left &lt;= right) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">let</span> mid = Math.floor((left + right) / <span class="num">2</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> (arr[mid] === target) <span class="kw">return</span> mid;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">else if</span> (arr[mid] &lt; target) left = mid + <span class="num">1</span>;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">else</span> right = mid - <span class="num">1</span>;<br>
+&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;<span class="kw">return</span> -<span class="num">1</span>; <span class="cm">// not found</span><br>
+}
+    </div>
+  </div>
+
+  <!-- ===== DATA STRUCTURES SECTION ===== -->
+  <div class="section" id="ds">
+    <div class="section-header">
+      <h2>Data Structures</h2>
+      <p>Interact with Linked List, Stack, and Queue in real time.</p>
+    </div>
+
+    <!-- LINKED LIST -->
+    <div class="ll-wrap" style="margin-bottom:1rem;">
+      <div style="font-family:var(--font-mono);font-size:0.85rem;color:var(--accent2);margin-bottom:0.75rem;">⬡ Singly Linked List</div>
+      <div class="controls" style="margin-bottom:0.75rem;">
+        <input type="number" id="ll-val" placeholder="Value" min="0" max="999" style="width:80px"/>
+        <button class="ctrl-btn primary" onclick="llPrepend()">Prepend</button>
+        <button class="ctrl-btn" onclick="llAppend()">Append</button>
+        <button class="ctrl-btn danger" onclick="llDeleteHead()">Delete Head</button>
+        <button class="ctrl-btn danger" onclick="llDeleteTail()">Delete Tail</button>
+        <button class="ctrl-btn" onclick="llReset()">↺ Reset</button>
+      </div>
+      <div class="ll-nodes" id="ll-nodes"></div>
+    </div>
+
+    <!-- STACK + QUEUE -->
+    <div class="sq-wrap">
+      <div class="sq-box">
+        <div class="sq-title">📦 Stack (LIFO)</div>
+        <div class="controls" style="margin-bottom:0.5rem;padding:0.6rem 0.75rem;">
+          <input type="number" id="stack-val" placeholder="Val" style="width:70px"/>
+          <button class="ctrl-btn primary" onclick="stackPush()">Push</button>
+          <button class="ctrl-btn danger" onclick="stackPop()">Pop</button>
+        </div>
+        <div class="sq-container" id="stack-container"></div>
+        <div class="sq-label">↑ TOP</div>
+      </div>
+      <div class="sq-box">
+        <div class="sq-title">🚶 Queue (FIFO)</div>
+        <div class="controls" style="margin-bottom:0.5rem;padding:0.6rem 0.75rem;">
+          <input type="number" id="queue-val" placeholder="Val" style="width:70px"/>
+          <button class="ctrl-btn primary" onclick="queueEnqueue()">Enqueue</button>
+          <button class="ctrl-btn danger" onclick="queueDequeue()">Dequeue</button>
+        </div>
+        <div class="sq-container queue-dir" id="queue-container"></div>
+        <div class="sq-label">FRONT → &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; → REAR</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ABOUT SECTION ===== -->
+  <div class="section" id="about">
+    <div class="section-header">
+      <h2>About This Project</h2>
+      <p>A full-stack DSA learning tool built with vanilla JavaScript.</p>
+    </div>
+    <div class="about-grid">
+      <div class="about-card">
+        <h3>// Project Overview</h3>
+        <p>DSA Visualizer is an interactive web application that brings data structures and algorithms to life through real-time animation and step-by-step visualization. It's designed to help learners build intuition for how algorithms work under the hood.</p>
+      </div>
+      <div class="about-card">
+        <h3>// Tech Stack</h3>
+        <p>Built entirely with vanilla JavaScript, HTML5 Canvas, and CSS — no frameworks, no dependencies. Pure performance.</p><br>
+        <span class="skill-pill">JavaScript (ES6+)</span>
+        <span class="skill-pill">HTML5 Canvas</span>
+        <span class="skill-pill">CSS Grid/Flex</span>
+        <span class="skill-pill">DSA Algorithms</span>
+        <span class="skill-pill">Async/Await</span>
+        <span class="skill-pill">Web Animations API</span>
+      </div>
+      <div class="about-card">
+        <h3>// Features</h3>
+        <p>
+          ✅ 5 Sorting Algorithms with live animation<br>
+          ✅ Binary Search step-by-step<br>
+          ✅ Interactive Linked List<br>
+          ✅ Stack & Queue visualization<br>
+          ✅ Time/Space complexity display<br>
+          ✅ Adjustable speed & array size<br>
+          ✅ Live comparison & swap counter<br>
+          ✅ Syntax-highlighted code viewer
+        </p>
+      </div>
+      <div class="about-card">
+        <h3>// DSA Concepts Covered</h3>
+        <p>Bubble Sort, Selection Sort, Insertion Sort, Merge Sort, Quick Sort, Binary Search, Singly Linked List (prepend, append, delete), Stack (push/pop), Queue (enqueue/dequeue), Big-O Notation.</p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+// ============================================================
+//  UTILS
+// ============================================================
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let sorting = false;
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    if (b.textContent.toLowerCase().includes(id === 'sort' ? 'sort' : id === 'search' ? 'binary' : id === 'ds' ? 'data' : 'about'))
+      b.classList.add('active');
+  });
+}
+
+// ============================================================
+//  SORTING VISUALIZER
+// ============================================================
+const canvas = document.getElementById('sort-canvas');
+const ctx = canvas.getContext('2d');
+let arr = [], highlighted = [], sorted = [], cmpCount = 0, swapCount = 0;
+
+function resizeCanvas() {
+  const wrap = document.getElementById('sort-canvas-wrap');
+  canvas.width = wrap.clientWidth - 48;
+  canvas.height = 320;
+  drawArray([]);
+}
+
+function generateArray() {
+  stopSort();
+  const n = parseInt(document.getElementById('size-slider').value);
+  arr = Array.from({ length: n }, () => Math.floor(Math.random() * 280) + 20);
+  highlighted = []; sorted = []; cmpCount = 0; swapCount = 0;
+  updateStats(); drawArray([]);
+  document.getElementById('sort-status').textContent = 'Ready';
+}
+
+function drawArray(hl, swapping = [], sortedIdx = []) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const barW = canvas.width / arr.length;
+  const maxV = Math.max(...arr, 1);
+  arr.forEach((v, i) => {
+    const h = (v / maxV) * (canvas.height - 10);
+    let color = '#2a3555';
+    if (sortedIdx.includes(i)) color = '#34d399';
+    else if (swapping.includes(i)) color = '#f87171';
+    else if (hl.includes(i)) color = '#4f8ef7';
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(i * barW + 1, canvas.height - h, barW - 2, h, [3, 3, 0, 0]);
+    ctx.fill();
+  });
+}
+
+function updateStats() {
+  document.getElementById('cmp-count').textContent = cmpCount;
+  document.getElementById('swap-count').textContent = swapCount;
+}
+
+function getDelay() {
+  const s = parseInt(document.getElementById('speed-slider').value);
+  return Math.max(5, 200 - s * 18);
+}
+
+async function startSort() {
+  if (sorting) return;
+  sorting = true;
+  cmpCount = 0; swapCount = 0; sorted = [];
+  document.getElementById('sort-status').textContent = 'Running...';
+  const algo = document.getElementById('algo-select').value;
+  if (algo === 'bubble') await bubbleSort();
+  else if (algo === 'selection') await selectionSort();
+  else if (algo === 'insertion') await insertionSort();
+  else if (algo === 'merge') { await mergeSort(0, arr.length - 1); drawArray([], [], arr.map((_,i)=>i)); }
+  else if (algo === 'quick') { await quickSort(0, arr.length - 1); drawArray([], [], arr.map((_,i)=>i)); }
+  if (sorting) {
+    drawArray([], [], arr.map((_, i) => i));
+    document.getElementById('sort-status').textContent = '✅ Done';
+  }
+  sorting = false;
+}
+
+function stopSort() { sorting = false; document.getElementById('sort-status').textContent = 'Stopped'; }
+
+async function bubbleSort() {
+  const n = arr.length;
+  for (let i = 0; i < n - 1 && sorting; i++) {
+    for (let j = 0; j < n - i - 1 && sorting; j++) {
+      cmpCount++;
+      drawArray([j, j + 1], [], Array.from({ length: i }, (_, k) => n - 1 - k));
+      updateStats(); await sleep(getDelay());
+      if (arr[j] > arr[j + 1]) {
+        [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+        swapCount++; updateStats();
+        drawArray([], [j, j + 1], Array.from({ length: i }, (_, k) => n - 1 - k));
+        await sleep(getDelay());
+      }
+    }
+  }
+}
+
+async function selectionSort() {
+  const n = arr.length;
+  for (let i = 0; i < n - 1 && sorting; i++) {
+    let minIdx = i;
+    for (let j = i + 1; j < n && sorting; j++) {
+      cmpCount++; drawArray([minIdx, j], [], Array.from({length:i},(_,k)=>k));
+      updateStats(); await sleep(getDelay());
+      if (arr[j] < arr[minIdx]) minIdx = j;
+    }
+    if (minIdx !== i) {
+      [arr[i], arr[minIdx]] = [arr[minIdx], arr[i]];
+      swapCount++; updateStats();
+      drawArray([], [i, minIdx], Array.from({length:i},(_,k)=>k));
+      await sleep(getDelay() * 1.5);
+    }
+  }
+}
+
+async function insertionSort() {
+  for (let i = 1; i < arr.length && sorting; i++) {
+    let key = arr[i], j = i - 1;
+    while (j >= 0 && arr[j] > key && sorting) {
+      cmpCount++; arr[j + 1] = arr[j]; swapCount++;
+      drawArray([j, j + 1], [], Array.from({length:i},(_,k)=>k));
+      updateStats(); await sleep(getDelay()); j--;
+    }
+    arr[j + 1] = key;
+  }
+}
+
+async function mergeSort(l, r) {
+  if (!sorting || l >= r) return;
+  const m = Math.floor((l + r) / 2);
+  await mergeSort(l, m); await mergeSort(m + 1, r);
+  await merge(l, m, r);
+}
+async function merge(l, m, r) {
+  const left = arr.slice(l, m + 1), right = arr.slice(m + 1, r + 1);
+  let i = 0, j = 0, k = l;
+  while (i < left.length && j < right.length && sorting) {
+    cmpCount++;
+    drawArray([k], [], []); updateStats(); await sleep(getDelay());
+    if (left[i] <= right[j]) { arr[k++] = left[i++]; }
+    else { arr[k++] = right[j++]; swapCount++; }
+    updateStats();
+  }
+  while (i < left.length) arr[k++] = left[i++];
+  while (j < right.length) arr[k++] = right[j++];
+}
+
+async function quickSort(l, r) {
+  if (!sorting || l >= r) return;
+  const p = await partition(l, r);
+  await quickSort(l, p - 1); await quickSort(p + 1, r);
+}
+async function partition(l, r) {
+  const pivot = arr[r]; let i = l - 1;
+  for (let j = l; j < r && sorting; j++) {
+    cmpCount++; drawArray([j, r], [], []); updateStats(); await sleep(getDelay());
+    if (arr[j] < pivot) {
+      i++; [arr[i], arr[j]] = [arr[j], arr[i]]; swapCount++; updateStats();
+      drawArray([], [i, j], []); await sleep(getDelay());
+    }
+  }
+  [arr[i + 1], arr[r]] = [arr[r], arr[i + 1]]; swapCount++;
+  return i + 1;
+}
+
+const complexities = {
+  bubble:    { avg:'O(n²)', best:'O(n)', worst:'O(n²)', space:'O(1)' },
+  selection: { avg:'O(n²)', best:'O(n²)', worst:'O(n²)', space:'O(1)' },
+  insertion: { avg:'O(n²)', best:'O(n)', worst:'O(n²)', space:'O(1)' },
+  merge:     { avg:'O(n log n)', best:'O(n log n)', worst:'O(n log n)', space:'O(n)' },
+  quick:     { avg:'O(n log n)', best:'O(n log n)', worst:'O(n²)', space:'O(log n)' }
+};
+const algoCode = {
+  bubble: `<span class="kw">function</span> <span class="fn">bubbleSort</span>(arr) {\n  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i &lt; arr.length - <span class="num">1</span>; i++) {\n    <span class="kw">for</span> (<span class="kw">let</span> j = <span class="num">0</span>; j &lt; arr.length - i - <span class="num">1</span>; j++) {\n      <span class="kw">if</span> (arr[j] &gt; arr[j+<span class="num">1</span>])\n        [arr[j], arr[j+<span class="num">1</span>]] = [arr[j+<span class="num">1</span>], arr[j]]; <span class="cm">// swap</span>\n    }\n  }\n  <span class="kw">return</span> arr;\n}`,
+  selection: `<span class="kw">function</span> <span class="fn">selectionSort</span>(arr) {\n  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i &lt; arr.length; i++) {\n    <span class="kw">let</span> min = i;\n    <span class="kw">for</span> (<span class="kw">let</span> j = i+<span class="num">1</span>; j &lt; arr.length; j++)\n      <span class="kw">if</span> (arr[j] &lt; arr[min]) min = j;\n    [arr[i], arr[min]] = [arr[min], arr[i]];\n  }\n  <span class="kw">return</span> arr;\n}`,
+  insertion: `<span class="kw">function</span> <span class="fn">insertionSort</span>(arr) {\n  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">1</span>; i &lt; arr.length; i++) {\n    <span class="kw">let</span> key = arr[i], j = i - <span class="num">1</span>;\n    <span class="kw">while</span> (j >= <span class="num">0</span> && arr[j] > key)\n      arr[j+<span class="num">1</span>] = arr[j--];\n    arr[j+<span class="num">1</span>] = key;\n  }\n  <span class="kw">return</span> arr;\n}`,
+  merge: `<span class="kw">function</span> <span class="fn">mergeSort</span>(arr) {\n  <span class="kw">if</span> (arr.length &lt;= <span class="num">1</span>) <span class="kw">return</span> arr;\n  <span class="kw">const</span> mid = Math.floor(arr.length/<span class="num">2</span>);\n  <span class="kw">const</span> L = <span class="fn">mergeSort</span>(arr.slice(<span class="num">0</span>,mid));\n  <span class="kw">const</span> R = <span class="fn">mergeSort</span>(arr.slice(mid));\n  <span class="kw">return</span> <span class="fn">merge</span>(L, R);\n}`,
+  quick: `<span class="kw">function</span> <span class="fn">quickSort</span>(arr, l=<span class="num">0</span>, r=arr.length-<span class="num">1</span>) {\n  <span class="kw">if</span> (l &lt; r) {\n    <span class="kw">const</span> p = <span class="fn">partition</span>(arr, l, r);\n    <span class="fn">quickSort</span>(arr, l, p-<span class="num">1</span>);\n    <span class="fn">quickSort</span>(arr, p+<span class="num">1</span>, r);\n  }\n  <span class="kw">return</span> arr;\n}`
+};
+
+function updateComplexity() {
+  const v = document.getElementById('algo-select').value;
+  const c = complexities[v];
+  document.getElementById('complexity-row').innerHTML =
+    `<span class="badge time">Avg: ${c.avg}</span><span class="badge best">Best: ${c.best}</span><span class="badge worst">Worst: ${c.worst}</span><span class="badge space">Space: ${c.space}</span>`;
+  document.getElementById('algo-code').innerHTML = algoCode[v];
+}
+
+// ============================================================
+//  BINARY SEARCH
+// ============================================================
+let bsArr = [], bsSteps = [], bsStepIdx = 0;
+
+function bsReset() {
+  bsArr = Array.from({ length: 20 }, (_, i) => Math.floor(Math.random() * 8 + i * 5)).sort((a,b)=>a-b);
+  // dedupe
+  bsArr = [...new Set(bsArr)].slice(0, 20);
+  bsSteps = []; bsStepIdx = 0;
+  renderBsArray([], -1, [], []);
+  document.getElementById('bs-log').innerHTML = '<div class="log-entry">Press Search to begin...</div>';
+  document.getElementById('bs-next-btn').disabled = true;
+}
+
+function bsStart() {
+  const target = parseInt(document.getElementById('bs-target').value);
+  // Build steps
+  bsSteps = [];
+  let l = 0, r = bsArr.length - 1;
+  while (l <= r) {
+    const mid = Math.floor((l + r) / 2);
+    bsSteps.push({ l, r, mid, target, found: bsArr[mid] === target });
+    if (bsArr[mid] === target) break;
+    else if (bsArr[mid] < target) l = mid + 1;
+    else r = mid - 1;
+  }
+  if (bsSteps.length === 0 || !bsSteps[bsSteps.length - 1].found) {
+    bsSteps.push({ l, r, mid: -1, target, found: false, notFound: true });
+  }
+  bsStepIdx = 0;
+  document.getElementById('bs-log').innerHTML = `<div class="log-entry step">🔍 Searching for <b>${target}</b> in array of ${bsArr.length} elements</div>`;
+  document.getElementById('bs-next-btn').disabled = false;
+  renderBsArray(Array.from({length:bsArr.length},(_,i)=>i), -1, [], []);
+}
+
+function bsNext() {
+  if (bsStepIdx >= bsSteps.length) return;
+  const s = bsSteps[bsStepIdx];
+  const range = Array.from({ length: s.r - s.l + 1 }, (_, i) => s.l + i);
+  const elim = bsArr.map((_, i) => i).filter(i => i < s.l || i > s.r);
+  renderBsArray(range, s.mid, elim, s.found ? [s.mid] : []);
+  const log = document.getElementById('bs-log');
+  if (s.notFound) {
+    log.innerHTML += `<div class="log-entry" style="color:var(--red)">❌ Target ${s.target} not found in array</div>`;
+    document.getElementById('bs-next-btn').disabled = true;
+  } else {
+    log.innerHTML += `<div class="log-entry step">Step ${bsStepIdx+1}: left=${s.l}, right=${s.r}, mid=${s.mid} → arr[${s.mid}]=${bsArr[s.mid]}</div>`;
+    if (s.found) {
+      log.innerHTML += `<div class="log-entry hi">✅ Found ${s.target} at index ${s.mid}!</div>`;
+      document.getElementById('bs-next-btn').disabled = true;
+    }
+  }
+  log.scrollTop = log.scrollHeight;
+  bsStepIdx++;
+}
+
+function renderBsArray(range, mid, elim, found) {
+  const wrap = document.getElementById('bs-array');
+  wrap.innerHTML = bsArr.map((v, i) => {
+    let cls = '';
+    if (found.includes(i)) cls = 'found';
+    else if (mid === i) cls = 'mid';
+    else if (range.includes(i)) cls = 'searching';
+    else if (elim.includes(i)) cls = 'eliminated';
+    return `<div class="bs-cell ${cls}"><span class="idx">${i}</span>${v}</div>`;
+  }).join('');
+}
+
+// ============================================================
+//  LINKED LIST
+// ============================================================
+let ll = [];
+
+function llRender() {
+  const wrap = document.getElementById('ll-nodes');
+  if (ll.length === 0) { wrap.innerHTML = '<span style="color:var(--muted);font-family:var(--font-mono);font-size:0.85rem">Empty list — add a node!</span>'; return; }
+  wrap.innerHTML = ll.map((v, i) =>
+    `<div class="ll-node">
+      <div class="ll-box">
+        <div class="ll-val">${v}</div>
+        <div class="ll-next">→</div>
+      </div>
+      ${i < ll.length - 1 ? '<div class="ll-arrow">→</div>' : ''}
+    </div>`
+  ).join('') + '<div style="margin-left:6px"><div class="ll-null">NULL</div></div>';
+}
+
+function llGetVal() { return parseInt(document.getElementById('ll-val').value) || Math.floor(Math.random()*99+1); }
+function llPrepend() { ll.unshift(llGetVal()); llRender(); }
+function llAppend() { ll.push(llGetVal()); llRender(); }
+function llDeleteHead() { if (ll.length) { ll.shift(); llRender(); } }
+function llDeleteTail() { if (ll.length) { ll.pop(); llRender(); } }
+function llReset() { ll = [12, 37, 58, 74, 91]; llRender(); }
+
+// ============================================================
+//  STACK
+// ============================================================
+let stack = [];
+function stackRender() {
+  const c = document.getElementById('stack-container');
+  c.innerHTML = [...stack].reverse().map((v, i) =>
+    `<div class="sq-item ${i===0?'top':''}">${v}${i===0?' ← TOP':''}</div>`
+  ).join('') || '<span style="color:var(--muted);font-size:0.8rem;font-family:var(--font-mono)">Empty</span>';
+}
+function stackPush() { const v = parseInt(document.getElementById('stack-val').value)||Math.floor(Math.random()*99+1); stack.push(v); stackRender(); }
+function stackPop() { if(stack.length){ stack.pop(); stackRender(); } }
+
+// ============================================================
+//  QUEUE
+// ============================================================
+let queue = [];
+function queueRender() {
+  const c = document.getElementById('queue-container');
+  c.innerHTML = queue.map((v, i) =>
+    `<div class="sq-item ${i===0?'front':''}">${i===0?'→ ':''}${v}${i===queue.length-1?' ←':''}</div>`
+  ).join('') || '<span style="color:var(--muted);font-size:0.8rem;font-family:var(--font-mono)">Empty</span>';
+}
+function queueEnqueue() { const v = parseInt(document.getElementById('queue-val').value)||Math.floor(Math.random()*99+1); queue.push(v); queueRender(); }
+function queueDequeue() { if(queue.length){ queue.shift(); queueRender(); } }
+
+// ============================================================
+//  INIT
+// ============================================================
+window.addEventListener('load', () => {
+  resizeCanvas(); generateArray(); updateComplexity();
+  bsReset(); llReset(); stackRender(); queueRender();
+});
+window.addEventListener('resize', () => { resizeCanvas(); drawArray([]); });
+</script>
+</body>
+</html>
